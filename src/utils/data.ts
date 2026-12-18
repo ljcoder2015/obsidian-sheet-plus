@@ -327,7 +327,8 @@ export function parseMarkdown(md: string, filePath?: string): ParsedMarkdown {
 
   // --- code blocks ---
   // 闭合围栏 ``` 必须独占行首：正文中出现的 ```（如单元格内输入的 ```）不应提前闭合代码块
-  const blockRegex = /```([^\n]*)\n([\s\S]*?)\n[ \t]*```(?=\n|$)/g
+  // 兼容 LF / CRLF：行尾可能是 \r\n，闭合围栏后可能是 \r\n 或文件结束
+  const blockRegex = /```([^\r\n]*)\r?\n([\s\S]*?)\r?\n[ \t]*```(?=\r?\n|$)/g
   let isFirstBlock = true
   let match: RegExpExecArray | null
 
