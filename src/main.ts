@@ -102,13 +102,10 @@ export default class ExcelProPlugin extends Plugin {
 
     this.registerEvent(
       this.app.workspace.on('css-change', () => {
-        const isDark = this.app.isDarkMode()
-        this.settings.darkModal = isDark ? 'dark' : 'light'
-        void this.saveSettings()
-        this.app.workspace.getLeavesOfType(VIEW_TYPE_EXCEL_PRO).forEach((leaf) => {
-          const view = leaf.view as ExcelProView
-          view.refresh()
-        })
+        // 不要在这里改写 settings.darkModal：css-change 在启动时也会触发，会覆盖用户的选择
+        if (this.settings.darkModal !== 'auto')
+          return
+        this.refreshSheetViews()
       }),
     )
 
@@ -264,8 +261,16 @@ export default class ExcelProPlugin extends Plugin {
   }
 
   async loadSettings() {
-    const settingData = await this.loadData()
+    const settingData = await this.loadData() as Partial<ExcelProSettings> | null
     this.settings = Object.assign({}, DEFAULT_SETTINGS, settingData)
+
+    // 旧版本没有 settingsVersion：其 darkModal 是 css-change 时写回的系统主题，并不代表用户选择，
+    // 升级时统一迁移为 auto（跟随 Obsidian），否则老用户会被锁定在最后一次的系统主题上
+    if (settingData && settingData.settingsVersion === undefined) {
+      this.settings.darkModal = 'auto'
+      await this.saveSettings()
+    }
+
     update(this.settings.authorizationCode, (res) => {
       void this.adoptIssuedLicenseCode(res.data)
     })
@@ -288,6 +293,25 @@ export default class ExcelProPlugin extends Plugin {
 
   async saveSettings() {
     await this.saveData(this.settings)
+  }
+
+  /**
+   * 刷新所有已打开的表格视图：主题等全局渲染设置变更后调用
+   */
+  refreshSheetViews() {
+    this.app.workspace.getLeavesOfType(VIEW_TYPE_EXCEL_PRO).forEach((leaf) => {
+      const view = leaf.view as ExcelProView
+      view.refresh()
+    })
+  }
+
+  /**
+   * 解析表格实际使用的明暗模式：'auto' 跟随 Obsidian，否则使用用户的固定选择
+   */
+  isSheetDarkMode(): boolean {
+    if (this.settings.darkModal === 'auto')
+      return this.app.isDarkMode()
+    return this.settings.darkModal === 'dark'
   }
 
   private registerCommands() {

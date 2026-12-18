@@ -206,7 +206,19 @@ export class ExcelProSettingTab extends PluginSettingTab {
           {
             name: t('BASE_COLOR'),
             desc: t('BASE_COLOR_DESC'),
-            control: { type: 'dropdown', key: 'darkModal', options: { light: 'Light', dark: 'Dark' } },
+            // control 定义不支持变更回调，而主题切换后需要立即刷新已打开表格，故用 render 手动保存
+            render: (setting) => {
+              setting.addDropdown(dropdown =>
+                dropdown
+                  .addOptions({ auto: t('BASE_COLOR_AUTO'), light: 'Light', dark: 'Dark' })
+                  .setValue(this.plugin.settings.darkModal)
+                  .onChange(async (value) => {
+                    this.plugin.settings.darkModal = value
+                    await this.plugin.saveSettings()
+                    this.plugin.refreshSheetViews()
+                  }),
+              )
+            },
           },
         ],
       },

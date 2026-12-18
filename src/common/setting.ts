@@ -1,4 +1,6 @@
 export interface ExcelProSettings {
+  // 设置结构版本号：用于识别旧版数据并执行一次性迁移
+  settingsVersion: number
   showSheetButton: string
   folder: string
   fileLocationMode: string
@@ -21,7 +23,10 @@ export interface ExcelProSettings {
   defaultFontFamily: string
 }
 
+export const CURRENT_SETTINGS_VERSION = 1
+
 export const DEFAULT_SETTINGS: ExcelProSettings = {
+  settingsVersion: CURRENT_SETTINGS_VERSION,
   showSheetButton: 'true',
   folder: '/',
   fileLocationMode: 'specified',
@@ -37,7 +42,7 @@ export const DEFAULT_SETTINGS: ExcelProSettings = {
   embedLinkOpenMode: 'split-right',
   numberFormatLocal: 'en',
   mobileRenderMode: 'desktop',
-  darkModal: 'light',
+  darkModal: 'auto', // 'auto' 跟随 Obsidian | 'light' | 'dark'
   isBigSheet: 'false',
   fontFolder: '',
   rtlDirection: 'ltr',
