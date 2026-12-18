@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.2.1](https://gitee.com/ljcoder2015/obsidian-sheet-plus/compare/3.2.0...3.2.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **markdown:** support CRLF line endings when parsing code blocks ([70f75df](https://gitee.com/ljcoder2015/obsidian-sheet-plus/commits/70f75dfc139fef72c2e85bba715681ba5ebded1f))
+* **theme:** keep sheet color scheme after restart ([fe532fd](https://gitee.com/ljcoder2015/obsidian-sheet-plus/commits/fe532fd782954d3bb44baa96976caee65476bc2d))
+* **theme:** keep user's sheet color scheme after restart ([2ba321e](https://gitee.com/ljcoder2015/obsidian-sheet-plus/commits/2ba321e5333247a507acc4f75213c9d42ee3e8bc))
+
 # [3.2.0](https://gitee.com/ljcoder2015/obsidian-sheet-plus/compare/3.1.7...3.2.0) (2026-11-25)
 
 ## [3.1.7](https://gitee.com/ljcoder2015/obsidian-sheet-plus/compare/3.1.6...3.1.7) (2026-11-25)
